@@ -1,42 +1,34 @@
-# 浙江农林大学 68 周年宣传片是如何搭建的
+# 活的版画
 
-**Living Woodblock: how the ZAFU 68th-anniversary film was made**
+<!-- series:head 由 syydaniel/skills 生成，请到那边改 -->
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/syydaniel/syydaniel/main/assets/banner/zafu68-living-woodblock-dark.svg"><img src="https://raw.githubusercontent.com/syydaniel/syydaniel/main/assets/banner/zafu68-living-woodblock-light.svg" width="100%" alt="活的版画：把校园照片做成会动的木刻版画"></picture>
+<!-- /series:head -->
 
-![片尾：校庆贺卡](images/stills/107_birthday_ending.jpg)
+浙江农林大学 68 周年校庆的宣传片，我做的，110 秒。校门、东湖、图书馆，都是先照着真实的照片画成江南木刻版画的样子，再让它动起来。竹林没有用照片，是写代码画的。
 
-《活的版画》是我给浙江农林大学 68 周年校庆（1958 到 2026）做的宣传片，长 110 秒。校门、东湖、图书馆、竹林这些地方，都先从真实照片画成江南木刻版画的样子，再用 AI 视频、代码动画和 three.js 让它动起来，最后在达芬奇里合成。
+[![东湖和图书馆](images/stills/037_library_lake.jpg)](https://www.bilibili.com/video/BV1CTHL6uEky/)
 
-整部片子从文案到成片是怎么做的，都写在这个仓库里了，包括每一步用了什么工具和脚本、参数是多少、做完怎么检查。
+[在 B 站看成片](https://www.bilibili.com/video/BV1CTHL6uEky/)。
 
----
+学校里的那些地方都有照片可以对上：校友总会收集的老照片、学校公众号发过的，还有指导老师陈胜伟提供的几张。画的时候只换画风，不编没有的景，画面里也没有人。
+
+旁白和结尾那句「生日快乐」是周文韬录的，真人声音。脚本是我让 Claude Code 写的，画版画用的是 GPT Image（通过 Codex 调用），动起来的镜头有一部分是 Seedance 2.5，其余是代码和 three.js，最后在达芬奇里合到一起。
 
 ## 成片规格
 
 | 项目 | 规格 |
 |---|---|
-| 时长 | 110 秒（25 fps，2750 帧） |
-| 画面 | 1920×1080，H.264 |
-| 声音 | AAC 48 kHz 立体声；另有 8D 双耳版（戴耳机听） |
-| 响度 | 整片 -16 LUFS，真峰值约 -2.2 dBTP |
-| 配音 | 周文韬（真人配音） |
-| 硬件 | 一台 MacBook Pro：Apple M3 Max，128 GB 内存 |
-| 软件 | DaVinci Resolve Studio 21.1、FFmpeg、Python、Node.js 与 three.js；图像模型 GPT Image（经 Codex CLI）；视频模型 Seedance 2.5（经 LibTV）；本地模型 Depth Anything V2、LaMa、Whisper、CLAP 等，见 [ASSETS.md](ASSETS.md) |
-
-## 这部片子是怎么做的
-
-- **作者**：定方向、看每一版画面和声音，决定每一处修改。
-- **指导老师陈胜伟**：给出内容上的意见，提供了今天的东湖校门、校园森林和木化石的照片。
-- **配音周文韬**：全片的旁白和结尾“生日快乐”都是周文韬的真人录音，这把声音对片子的影响很大。
-- **AI 编程助手 Claude Code**：在作者的 Mac 上写 Python 和 JavaScript 脚本并运行；通过 Codex CLI 生成版画关键帧，通过 LibTV 的 MCP 接口调用 Seedance 2.5 生成视频，通过 DaVinci Resolve 的脚本接口装配时间线；逐帧检查画面和声音。
-- **只用真实素材**：画面内容来自真实照片和事实：校友总会“母校印记”“忆母校的门”栏目的老照片、学校官方公众号的照片、指导老师提供的照片和校园实拍参考。只重绘画风，不编造场景，片中不出现人物。
-
-每一步都写成了脚本，所以改了哪里都可以重新跑一遍。
+| 时长 | 110 秒，每秒 25 帧 |
+| 画面 | 1920×1080 |
+| 声音 | 立体声，-16 LUFS；另外有一版要戴耳机听，声音会绕着头转 |
+| 机器 | 一台 MacBook Pro，M3 Max，128 GB 内存 |
+| 软件 | DaVinci Resolve Studio 21.1、FFmpeg、Python、Node.js、three.js，用到的模型见 [ASSETS.md](ASSETS.md) |
 
 ## 整体流程
 
 ```mermaid
 flowchart TD
-    VO["文案与真人配音<br/>逐句切分、字幕对时"] --> T["镜头表 edit18.py<br/>全片唯一的时间来源"]
+    VO["文案与真人配音<br/>逐句切分、字幕对时"] --> T["镜头表 edit18.py<br/>27 个镜头各在几秒"]
     P["真实照片<br/>老照片、学校照片、指导老师的照片"] --> K["木刻版画关键帧<br/>Codex 重绘，只改画风"]
     K --> AI["AI 视频<br/>Seedance 2.5 首帧 / 首尾帧，16 段"]
     K --> C["代码镜头<br/>小星球、拼贴、校训刻字、片尾贺卡"]
@@ -52,10 +44,10 @@ flowchart TD
     DV --> OUT["成片 1080p，25 fps<br/>立体声、8D 双耳、手机预览"]
 ```
 
-做的时候定了两条规矩：
+做的时候定了两条规矩。
 
 - 所有时间都写在镜头表里，也就是 `work/v16k/edit18.py`。每个镜头的起止、取哪段素材、怎么变速、转场在哪里、每一行字幕什么时候出现，都写在里面。导出素材、对配乐、放音效和搭达芬奇时间线的时候，读的都是这一份。
-- 画面统一成一种风格。所有镜头先变成同一套木刻版画关键帧，再由 AI 视频、代码或 three.js 让它动起来。每段 AI 视频只生成一次，生成完一段一段地看，把能用的部分记下来。如果有瑕疵，剪辑的时候就用裁切或者转场遮住。
+- 画面统一成一种风格。除了竹林，镜头都先画成同一套木刻版画的关键帧，再用 AI 视频、代码或 three.js 让它动起来。AI 视频每段只生成一次，看完把能用的部分记下来，有瑕疵的地方剪辑时裁掉，或者用转场遮住。
 
 ## 文档目录
 
@@ -125,3 +117,7 @@ zafu68-living-woodblock/
 - 配音：周文韬
 - 指导老师：陈胜伟
 - 老照片：浙江农林大学校友总会“母校印记”“忆母校的门”栏目，浙江农林大学官网与官方公众号
+
+## 许可
+
+代码是 [MIT](LICENSE)，文档是 [CC BY 4.0](LICENSE-docs.md)，截图保留所有权利。照片、校名和标志归学校和各自的作者，见 [ASSETS.md](ASSETS.md)。
